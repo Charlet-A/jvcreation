@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JV Creations</title>
+
+<!-- ICON FONTS -->
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- CUSTOM CSS -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="logoCanvas"></canvas>
+
+<div class="top-actions">
+<a href="Login.html" class="login">
+<span class="material-icons">login</span>
+<span class="label">Login</span>
+</a>  <span class="divider">/</span>
+  <div class="settings">
+    <span class="material-icons">settings</span>
+    <span class="label dropdown-label">Settings</span>
+
+    <div class="dropdown-menu" id="settingsDropdown">
+      <a href="#">Profile</a>
+
+      <div class="submenu">
+        <span class="submenu-title">Add Preference ▸</span>
+        <div class="submenu-menu">
+          <a href="#">Theme</a>
+          <a href="#">Language</a>
+          <a href="#">Notification</a>
+        </div>
+      </div>
+
+      <div class="submenu">
+        <span class="submenu-title">Editor Settings ▸</span>
+        <div class="submenu-menu">
+          <a href="#">Watermark</a>
+        </div>
+      </div>
+
+      <div class="submenu">
+        <span class="submenu-title">Download ▸</span>
+        <div class="submenu-menu">
+          <a href="#">Download History</a>
+          <a href="#">Export Settings</a>
+          <a href="#">Storage Usage</a>
+        </div>
+      </div>
+
+      <div class="submenu">
+        <span class="submenu-title">Legal ▸</span>
+        <div class="submenu-menu">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms & Conditions</a>
+          <a href="#">About App</a>
+          <a href="#">Version Info</a>
+        </div>
+      </div>
+
+      <div class="submenu">
+        <span class="submenu-title">Support ▸</span>
+        <div class="submenu-menu">
+          <a href="#">Help</a>
+          <a href="#">How to Use</a>
+          <a href="#">Report</a>
+        </div>
+      </div>
+
+      <hr>
+      <a href="logout.php" class="logout">Logout</a>
+    </div>
+  </div>
+</div>
+
+<div class="navbar-container">
+  <span class="border top"></span><span class="border right"></span><span class="border bottom"></span><span class="border left"></span>
+  <ul class="navbar">
+     <li onclick="scrollToSection('home')"><span class="material-icons">home</span><span class="text">Home</span></li>
+    <li onclick="scrollToSection('create')"><span class="material-icons">create</span><span class="text">Create</span></li>
+    <li onclick="scrollToSection('template')"><span class="material-icons">dashboard</span><span class="text">Template</span></li>
+    <li onclick="scrollToSection('project')"><span class="material-icons">folder</span><span class="text">Project</span></li>
+    <li onclick="scrollToSection('tools')"><span class="material-icons">build</span><span class="text">Tools</span></li>
+  </ul>
+</div>
+
+<section id="home" class="page">
+  <div class="content">
+    <h1>Creative Media Solutions</h1>
+    <p>Premium visual storytelling through advanced motion graphics and cinematic photo editing techniques.</p>
+<a href="#project">
+<button><span>Explore Our Work</span></button>
+</a>  </div>
+  <div class="square-grid">
+    <div class="diamond d-center"><div class="media"><video autoplay muted loop playsinline><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video></div></div>
+    <div class="diamond d-top-left"><div class="media"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300"></div><div class="scan"></div></div>
+    <div class="diamond d-top-right"><div class="media"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=300"></div><div class="scan"></div></div>
+    <div class="diamond d-bottom-left"><div class="media"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=300"></div><div class="scan"></div></div>
+    <div class="diamond d-bottom-right"><div class="media"><img src="https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?w=300"></div><div class="scan"></div></div>
+    <div class="diamond d-gap i-top floating"><i class="fa-solid fa-film"></i></div>
+    <div class="diamond d-gap i-bottom floating"><i class="fa-solid fa-clapperboard"></i></div>
+    <div class="diamond d-gap i-left floating"><i class="fa-solid fa-play"></i></div>
+    <div class="diamond d-gap i-right floating"><i class="fa-solid fa-video"></i></div>
+  </div>
+</section>
+
+<section id="create">
+    <div class="aurora-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="bgCanvas"></canvas>
+    </div>
+
+    <div class="content">
+        <h1>CREATE</h1>
+        <p>Upload your media and start creating cinematic masterpieces with our advanced editor.</p>
+
+       <div class="neon-box-wrapper">
+
+    <div class="box" onclick="window.location.href='photo.html'">
+        <div class="icon-box"><i class="fas fa-camera-retro"></i></div>
+        <h2>Photo Editing</h2>
+    </div>
+
+    <div class="box" onclick="window.location.href='video.html'">
+        <div class="icon-box"><i class="fas fa-video"></i></div>
+        <h2>Video Editing</h2>
+    </div>
+
+    <div class="box" onclick="window.location.href='collage.html'">
+        <div class="icon-box"><i class="fas fa-layer-group"></i></div>
+        <h2>Collage</h2>
+    </div>
+</div>
+    </div>
+</section>
+
+<section id="template" class="page">
+  <div class="gradient-grid"></div>
+    
+    <div class="gradient-overlay"></div>
+
+    <div class="fader"></div>
+
+    <div class="content">
+        <h1>Template</h1>
+        <p style="letter-spacing: 5px; opacity: 0.6;">Create modern and beautiful web experiences with clean design 
+      and smooth animations.</p>
+<button class="btn" onclick="window.location.href='Template.html'">
+  Get Started
+</button>      </div>
+</section>
+
+<section id="project" class="page">
+
+<canvas id="canvas"></canvas>
+
+<div class="overlay"></div>
+
+<div class="content">
+<h1>Projects</h1>
+
+<p>
+Highlights editing styles, and professional services 
+with a clean and interactive user interface.
+</p>
+
+<button class="adv-btn"onclick="window.location.href='project.html'">
+<span class="btn-text">VIEW</span>
+<div class="btn-glow"></div>
+</button>
+
+</div>
+</section>
+
+<section id="tools" class="page">
+   <div id="canvas-container"></div>
+  <div class="content">
+    <h1>Tools</h1>
+    <p>Advanced powered enhancement tools for your photos and videos.</p>
+    <button class="warp-btn"onclick="window.location.href='Tools.html'"><span class="warp-lines"></span><span class="btn-label">Try It</span></button>
+  </div>
+<button class="tool-btn-fixed" onclick="scrollToTop()">
+    <div class="inner-circle">
+        <i class="material-icons">keyboard_double_arrow_up</i>
+    </div>
+    <svg class="progress-ring" width="56" height="56">
+        <circle class="progress-ring__circle" stroke="#ff8fa3" stroke-width="3" fill="transparent" r="24" cx="28" cy="28"/>
+    </svg>
+</button>
+</section>
+
+<!-- CUSTOM JS -->
+<script src="script.js"></script>
+</body>
+</html>

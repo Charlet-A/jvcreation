@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #7000ff;
+            --card-bg: rgba(10, 10, 10, 0.6); /* Transparent for glass look */
+        }
+
+        /* --- BODY BACKGROUND ANIMATION SETUP --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: transparent;/* Fallback color */
+            color: white;
+            min-height: 100vh;
+        }
+
+        #vanta-background {
+            position: fixed; /* Entire body background-la iruka */
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: -1; /* Ella content-kum pinadi */
+        }
+
+        header {
+            text-align: center;
+            padding: 100px 20px 60px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            background: linear-gradient(to bottom, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto 100px;
+        }
+
+        /* --- THE ADVANCED KINETIC BOX --- */
+        .box {
+            position: relative;
+            background: var(--card-bg);
+            backdrop-filter: blur(15px); /* Animation mela glass effect */
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 50px 30px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid rgba(8, 176, 210, 0.896);
+        }
+
+        /* Flashlight Glow Effect */
+        .box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                circle at var(--x) var(--y), 
+                rgba(0, 242, 254, 0.2), 
+                transparent 50%
+            );
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        /* Moving Neon Border */
+        .box::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: radial-gradient(
+              250px circle at var(--x) var(--y), 
+        rgb(0, 241, 254), /* Neon Blue (Subtle Brightness) */
+        rgba(0, 183, 255, 0.53),  /* Deep Blue (Subtle Depth) */
+        transparent 60%
+            );
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .box:hover {
+            transform: scale(1.03) translateY(-5px);
+            border-color: transparent;
+            background: rgba(20, 20, 20, 0.75);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .box:hover::before, 
+        .box:hover::after {
+            opacity: 1;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            font-weight: 800;
+            color: #fff;
+            transition: 0.3s;
+        }
+
+        .box:hover h3 {
+            color: var(--primary);
+        }
+ .box:hover p {
+            color: White;
+        }
+        p {
+            color: #999;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Bottom Glowing Line */
+        .glow-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+             background: linear-gradient(90deg, #4dbeff, #0ef5f1ec); /* Pink to Purple */
+            transition: 0.5s ease;
+            box-shadow: 0 0 10px rgba(170, 0, 255, 0.5);}
+
+        .box:hover .glow-line {
+            width: 100%;
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: slideUp 0.8s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+      /* --- NEW: Back to Home Arrow Button --- */
+        .back-home {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            z-index: 2000;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .back-home i {
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        .back-home:hover {
+            background: var(--primary);
+            color: #000;
+            transform: scale(1.1) rotate(-15deg);
+            box-shadow: 0 0 20px var(--primary);
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="vanta-background"></div>
+<a href="index.html#tools" class="back-home"onclick="sessionStorage.setItem('jv_done','true')" title="Back to Home">
+    <i class="fa-solid fa-arrow-right-from-bracket fa-flip-horizontal"></i>
+</a>
+    <header>
+        <h1>Tools</h1>
+    </header>
+
+    <div class="grid" id="mainGrid"></div>
+
+    <script>
+        // 1. Initialize Body Background (Vanta NET)
+        VANTA.NET({
+            el: "#vanta-background",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x00f2fe,
+            backgroundColor: 0x050505,
+            points: 12.00,
+            maxDistance: 22.00,
+            spacing: 16.00
+        });
+
+        // 2. Dynamic Tool Boxes Logic
+        const tools = [
+            { name: "AI FACE RETOUCH", desc: "Digital skin reconstruction and feature alignment using neural engines." },
+            { name: "CINEMATIC GRADING", desc: "Hollywood-standard color science and HDR tone mapping." },
+            { name: "DYNAMIC MOTION", desc: "Advanced kinetic typography and vector animation sequences." },
+            { name: "AI PHOTO COLORIZER", desc: "Realistic color injection for archival monochrome assets." },
+            { name: "SHARPEN TOOL PRO", desc: "Frequency-based detail recovery and blur deconvolution." },
+            { name: "VIDEO TO GIF", desc: "High-fidelity animated loop generation with dithering." },
+            { name: "FORMAT CONVERTER", desc: "Ultra-fast cross-platform media encoding engine." },
+            { name: "RED EYE REMOVER", desc: "Optical correction and pupil reconstruction for portraits." },
+            { name: "FREE STYLE COLLAGE", desc: "Multi-layered artistic composition with blending modes." },
+            { name: "STORY COLLAGE", desc: "Layout engine optimized for vertical social storytelling." },
+            { name: "VIDEO FILTERS", desc: "Procedural visual styles and cinematic LUT integration." },
+            { name: "ADVANCED VFX", desc: "Seamless digital compositing and particle simulation." }
+        ];
+
+        const grid = document.getElementById('mainGrid');
+
+        tools.forEach((tool, index) => {
+            const box = document.createElement('div');
+            box.className = 'box fade-in';
+            box.style.animationDelay = `${index * 0.1}s`;
+
+            box.innerHTML = `
+                <h3>${tool.name}</h3>
+                <p>${tool.desc}</p>
+                <div class="glow-line"></div>
+            `;
+
+            // Mouse interaction for the box light effect
+            box.onmousemove = (e) => {
+                const rect = box.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                box.style.setProperty('--x', `${x}px`);
+                box.style.setProperty('--y', `${y}px`);
+            };
+
+            grid.appendChild(box);
+        });
+    </script>
+</body>
+</html>

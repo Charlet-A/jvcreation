@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Collage</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root{--primary:#38bdf8;--bg:#020617;--panel:#111827;--box:#1e293b}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg);color:#fff;display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar Alignment */
+.sidebar{width:100px;background:var(--panel);padding:20px 10px;border-right:1px solid #1f2937;display:flex;flex-direction:column;align-items:center;gap:20px;z-index:100}
+.tool{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:#94a3b8;transition:.3s;width:100%}
+.tool i{font-size:22px;padding:15px;background:#1f2937;border-radius:12px;width:60px;text-align:center}
+.tool:hover i, .tool.active i{background:var(--primary);color:#000;transform:translateY(-3px)}
+.tool span{font-size:12px;font-weight:500}
+
+/* Panels Alignment */
+.main{flex:1;display:flex;flex-direction:column;position:relative}
+header{height:60px;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:0 25px;border-bottom:2px solid #1f2937}
+.control-panel{background:var(--box);padding:20px;display:none;width:320px;max-height:85vh;overflow-y:auto;position:absolute;top:70px;left:20px;z-index:50;border-radius:15px;border:1px solid var(--primary);box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+
+/* Section Titles */
+.section-title{color:var(--primary);font-size:11px;margin-top:20px;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #334155;padding-bottom:5px}
+
+/* Layout Alignment */
+.layout-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:12px}
+.layout-option{background:#334155;aspect-ratio:1.2;border-radius:8px;padding:8px;display:grid;gap:5px;cursor:pointer;border:2px solid transparent;transition:0.2s}
+.layout-option:hover{border-color:var(--primary);background:#475569}
+.l-box{background:#94a3b8;border-radius:2px}
+
+/* UI Elements */
+.text-input-styled{width:100%;padding:12px;background:var(--bg);border:1px solid #334155;color:#fff;border-radius:6px;margin:10px 0;outline:none}
+.grid-container{display:grid;grid-template-columns:repeat(auto-fill, minmax(45px, 1fr));gap:8px}
+.grid-item{background:#334155;padding:8px;border-radius:8px;text-align:center;cursor:pointer;font-size:20px;transition:0.2s}
+.grid-item:hover{background:var(--primary);transform:scale(1.1)}
+.btn{padding:12px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;width:100%;background:var(--primary);color:#000;margin-top:8px;transition:0.2s}
+.btn:hover{opacity:0.9;transform:translateY(-2px)}
+
+/* Effects Alignment */
+.fx-preview-btn{background:#334155;padding:12px;border-radius:10px;text-align:center;cursor:pointer;transition:0.2s;display:flex;justify-content:center;align-items:center}
+.fx-preview-btn:hover{background:#475569;border:1px solid var(--primary)}
+.fx-icon{font-size:22px}
+.frames-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:10px}
+.frame-btn{padding:10px;border:2px solid;border-radius:6px;text-align:center;cursor:pointer;font-size:11px;font-weight:bold;transition:0.2s}
+.frame-btn:hover{transform:scale(1.05)}
+
+/* Canvas Area */
+.canvas-container{flex:1;display:flex;justify-content:center;align-items:center;position:relative;background:radial-gradient(circle, #1e293b 0%, #020617 100%);padding:40px;overflow:auto}
+#collage-canvas{background:#fff;width:500px;height:500px;display:none;gap:10px;padding:10px;position:relative;box-shadow:0 0 50px rgba(0,0,0,0.8);z-index:1}
+.drop-zone{background:#e2e8f0;display:flex;justify-content:center;align-items:center;overflow:hidden;cursor:pointer;position:relative;color:#64748b;font-size:24px;border:2px dashed #cbd5e1}
+.drop-zone:hover{background:#f1f5f9;color:var(--primary)}
+.drop-zone img{width:100%;height:100%;object-fit:cover}
+
+#overlay-elements{position:absolute;inset:0;pointer-events:none;z-index:10}
+.sticker{position:absolute;pointer-events:auto;cursor:move;white-space:nowrap;user-select:none;touch-action:none}
+input[type="file"]{display:none}
+ .back-home {
+            position: relative;   /* fixed -> relative */
+    top: 0;
+    right: 0;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            z-index: 2000;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .back-home i {
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+       .back-home:hover{
+    background: rgb(18, 199, 175);
+    color: #000 ;
+    transform: scale(1.1) rotate(-15deg);
+    box-shadow: 0 0 20px rgb(18, 199, 175);
+    border-color: rgb(18, 199, 175);
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="tool" onclick="showPanel('layout-panel')"><i class="fa fa-th-large"></i><span>Layouts</span></div>
+  <div class="tool" onclick="showPanel('text-panel')"><i class="fa fa-font"></i><span>Text</span></div>
+  <div class="tool" onclick="showPanel('filter-panel')"><i class="fa fa-magic"></i><span>Effects</span></div>
+  <div class="tool" onclick="location.reload()"><i class="fa fa-refresh"></i><span>Reset</span></div>
+</div>
+
+<div class="main">
+  <header>
+    <h2>JV CREATIONS <span style="color:var(--primary)">STUDIO</span></h2>
+    <div style="display:flex; gap:10px; align-items:center">
+        <button class="btn" style="width:120px; margin-top:0" onclick="downloadCollage()">DOWNLOAD</button>
+        <a href="index.html#create"
+     class="btn back-home"
+     onclick="sessionStorage.setItem('jv_done','true')"
+     title="Back to Home">
+    <i class="fa-solid fa-arrow-right-from-bracket fa-flip-horizontal"></i>
+  </a>
+    </div>
+  </header>
+
+  <!-- Layout Panel -->
+  <div id="layout-panel" class="control-panel">
+    <h3 style="color:var(--primary); font-size: 18px;">Design Layouts</h3>
+    
+    <p class="section-title">Creative Styles</p>
+    <div class="layout-grid">
+      <div class="layout-option" onclick="createTLayout()" title="T-Shape" style="grid-template-columns: 1fr 1fr;">
+        <div class="l-box" style="grid-column: span 2; background: var(--primary);"></div>
+        <div class="l-box"></div><div class="l-box"></div>
+      </div>
+      <div class="layout-option" onclick="createLLayout()" title="L-Shape" style="grid-template-columns: 1.2fr 1fr;">
+        <div class="l-box" style="grid-row: span 2; background: var(--primary);"></div>
+        <div class="l-box"></div><div class="l-box"></div>
+      </div>
+      <div class="layout-option" onclick="createZigZag()" title="Zig Zag" style="grid-template-columns: 1fr 1fr;">
+        <div class="l-box"></div><div class="l-box" style="grid-column: span 2; background: var(--primary);"></div>
+        <div class="l-box"></div>
+      </div>
+      <div class="layout-option" onclick="createLayout('1fr 2fr 1fr','1fr', 3)" title="Center Focus">
+        <div class="l-box"></div><div class="l-box" style="background: var(--primary);"></div><div class="l-box"></div>
+      </div>
+    </div>
+
+    <p class="section-title">Standard - 2 Photos</p>
+    <div class="layout-grid">
+      <div class="layout-option" onclick="createLayout('1fr 1fr','1fr',2)"><div class="l-box"></div><div class="l-box"></div></div>
+      <div class="layout-option" onclick="createLayout('1fr','1fr 1fr',2)"><div class="l-box" style="height:30px"></div><div class="l-box" style="height:30px"></div></div>
+    </div>
+
+    <p class="section-title">Standard - 3 Photos</p>
+    <div class="layout-grid">
+      <div class="layout-option" onclick="createLayout('1fr 1fr 1fr','1fr',3)"><div class="l-box"></div><div class="l-box"></div><div class="l-box"></div></div>
+      <div class="layout-option" onclick="createMixed(3)"><div class="l-box" style="grid-row:span 2; background: var(--primary);"></div><div class="l-box"></div><div class="l-box"></div></div>
+    </div>
+  </div>
+
+  <!-- Text Panel -->
+  <div id="text-panel" class="control-panel">
+    <h3 style="color:var(--primary); margin-bottom:15px">Typography</h3>
+    <div style="display:flex; gap:10px; align-items:flex-end">
+        <div style="flex: 1;">
+            <label style="font-size:12px">Font Family</label>
+            <select id="fontFamily" class="text-input-styled">
+                <option value="Arial">Arial</option>
+                <option value="'Brush Script MT', cursive">Cursive</option>
+                <option value="Impact">Bold Impact</option>
+            </select>
+        </div>
+        <div style="width: 50px;">
+            <label style="font-size:12px">Color</label>
+            <input type="color" id="textColor" value="#ffffff" style="width: 100%; height: 42px; margin-bottom:10px; cursor: pointer; border:none; background:none">
+        </div>
+    </div>
+    <input type="text" id="textInput" class="text-input-styled" placeholder="Enter text here...">
+    
+    <p class="section-title">Stickers & Emojis</p>
+    <div class="grid-container">
+       <div class="grid-item" onclick="addEmoji('❤️')">❤️</div>
+       <div class="grid-item" onclick="addEmoji('🔥')">🔥</div>
+       <div class="grid-item" onclick="addEmoji('😍')">😍</div>
+       <div class="grid-item" onclick="addEmoji('😂')">😂</div>
+       <div class="grid-item" onclick="addEmoji('✨')">✨</div>
+       <div class="grid-item" onclick="addShape('⬛')">⬛</div>
+       <div class="grid-item" onclick="addShape('⬤')">⬤</div>
+       <div class="grid-item" onclick="addSticker('🎯')">🎯</div>
+       <div class="grid-item" onclick="addSticker('👑')">👑</div>
+    </div>
+    <button class="btn" onclick="applyText()" style="margin-top:20px">APPLY TEXT</button>
+    <button class="btn" onclick="removeEdit()" style="background:#dc2626; color:#fff">REMOVE LAST</button>
+  </div>
+
+  <!-- Filter Panel -->
+  <div id="filter-panel" class="control-panel">
+    <h3 style="color:var(--primary); margin-bottom:15px">Visual Effects</h3>
+    <div class="grid-container">
+        <div class="fx-preview-btn" onclick="addEff('grayscale(1)')" title="Grayscale"><span class="fx-icon">🌓</span></div>
+        <div class="fx-preview-btn" onclick="addEff('sepia(1)')" title="Sepia"><span class="fx-icon">📜</span></div>
+        <div class="fx-preview-btn" onclick="addEff('invert(1)')" title="Invert"><span class="fx-icon">☯️</span></div>
+        <div class="fx-preview-btn" onclick="addEff('blur(5px)')" title="Blur"><span class="fx-icon">🌫️</span></div>
+        <div class="fx-preview-btn" onclick="addEff('contrast(150%)')" title="HDR"><span class="fx-icon">💎</span></div>
+        <div class="fx-preview-btn" onclick="addEff('none')" title="Reset" style="background:#dc2626"><span class="fx-icon">🔄</span></div>
+    </div>
+
+    <p class="section-title">Frames</p>
+    <div class="frames-grid">
+        <div class="frame-btn" style="border-color:#ffd700; color:#ffd700" onclick="addFrame('#ffd700', 15)">GOLD</div>
+        <div class="frame-btn" style="border-color:#3b82f6; color:#3b82f6" onclick="addFrame('#3b82f6', 15)">NEON</div>
+        <div class="frame-btn" style="border-color:#fff; color:#fff" onclick="addFrame('#fff', 5)">WHITE</div>
+        <div class="frame-btn" style="background:linear-gradient(to right, #6366f1, #a855f7); border:none; color:white" onclick="addFrame('#6366f1', 15)">GRADIENT</div>
+    </div>
+    <button class="btn" onclick="removeFrame()" style="background:#dc2626; margin-top:20px; color:#fff">REMOVE FRAME</button>
+  </div>
+
+  <div class="canvas-container">
+    <div id="collage-canvas"></div>
+    <div id="overlay-elements"></div>
+  </div>
+</div>
+
+<input type="file" id="imgUpload" accept="image/*">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+let currentBox = null;
+
+function showPanel(id) {
+    document.querySelectorAll('.control-panel').forEach(p => p.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+}
+
+function clearCanvas(cols, rows) {
+    const canvas = document.getElementById('collage-canvas');
+    canvas.style.display = 'grid';
+    canvas.style.gridTemplateColumns = cols;
+    canvas.style.gridTemplateRows = rows;
+    canvas.innerHTML = '';
+    canvas.style.border = "none";
+}
+
+function addZones(n) {
+    const canvas = document.getElementById('collage-canvas');
+    for(let i=0; i<n; i++) {
+        const box = document.createElement('div');
+        box.className = 'drop-zone';
+        box.innerHTML = '<i class="fa fa-plus"></i>';
+        box.onclick = () => {
+            currentBox = box;
+            document.getElementById('imgUpload').click();
+        };
+        canvas.appendChild(box);
+    }
+}
+
+// Layout Functions
+function createTLayout() {
+    clearCanvas('1fr 1fr', '1.2fr 1fr');
+    addZones(3);
+    document.getElementById('collage-canvas').children[0].style.gridColumn = "span 2";
+}
+
+function createLLayout() {
+    clearCanvas('1.2fr 1fr', '1fr 1fr');
+    addZones(3);
+    document.getElementById('collage-canvas').children[0].style.gridRow = "span 2";
+}
+
+function createZigZag() {
+    clearCanvas('1fr 1fr', '1fr 1fr');
+    addZones(3);
+    document.getElementById('collage-canvas').children[1].style.gridColumn = "span 2";
+}
+
+function createLayout(c, r, n) {
+    clearCanvas(c, r);
+    addZones(n);
+}
+
+function createMixed(n) {
+    clearCanvas('1.2fr 1fr', '1fr 1fr');
+    addZones(n);
+    document.getElementById('collage-canvas').children[0].style.gridRow = "span 2";
+}
+
+document.getElementById('imgUpload').onchange = function(e) {
+    if(e.target.files[0] && currentBox) {
+        const url = URL.createObjectURL(e.target.files[0]);
+        currentBox.innerHTML = `<img src="${url}">`;
+    }
+}
+
+// Text & Stickers Functions
+function applyText() {
+    const txt = document.getElementById('textInput').value;
+    if(!txt) return;
+
+    const el = document.createElement('div');
+    el.className = 'sticker';
+    el.style.fontFamily = document.getElementById('fontFamily').value;
+    el.style.color = document.getElementById('textColor').value;
+    el.style.fontSize = '28px';
+    el.style.fontWeight = 'bold';
+    el.innerText = txt;
+
+    addOverlay(el);
+    document.getElementById('textInput').value = '';
+
+    // panel hide after apply
+    document.getElementById('text-panel').style.display = 'none';
+}
+
+function addEmoji(emoji) {
+    addSticker(emoji);
+}
+
+function addShape(shape) {
+    addSticker(shape);
+}
+
+function addSticker(icon) {
+    const el = document.createElement('div');
+    el.className = 'sticker';
+    el.style.fontSize = '45px';
+    el.innerText = icon;
+    addOverlay(el);
+
+    // panel hide after add
+    document.getElementById('text-panel').style.display = 'none';
+}
+
+function addOverlay(el) {
+    el.style.left = '40%';
+    el.style.top = '40%';
+    makeDraggable(el);
+    document.getElementById('overlay-elements').appendChild(el);
+}
+
+function makeDraggable(el) {
+    let x = 0, y = 0;
+
+    el.onmousedown = (e) => {
+        x = e.clientX;
+        y = e.clientY;
+
+        document.onmousemove = (e) => {
+            el.style.left = (el.offsetLeft + e.clientX - x) + 'px';
+            el.style.top = (el.offsetTop + e.clientY - y) + 'px';
+            x = e.clientX;
+            y = e.clientY;
+        };
+
+        document.onmouseup = () => {
+            document.onmousemove = null;
+        };
+    };
+
+    el.ontouchmove = (e) => {
+        let touch = e.touches[0];
+        el.style.left = (touch.clientX - 25) + 'px';
+        el.style.top = (touch.clientY - 25) + 'px';
+    };
+}
+
+function removeEdit() {
+    const container = document.getElementById('overlay-elements');
+    if(container.lastChild) {
+        container.removeChild(container.lastChild);
+    }
+}
+
+// Effects Functions
+function addEff(f) {
+    document.querySelectorAll('.drop-zone img').forEach(img => {
+        img.style.filter = f;
+    });
+}
+
+function addFrame(color, width) {
+    const canvas = document.getElementById('collage-canvas');
+    canvas.style.border = `${width}px solid ${color}`;
+    canvas.style.padding = "0px";
+}
+
+function removeFrame() {
+    document.getElementById('collage-canvas').style.border = "none";
+}
+
+// Download Function (Fixed)
+function downloadCollage() {
+    const collage = document.getElementById('collage-canvas');
+    const overlays = document.getElementById('overlay-elements');
+
+    const wrapper = document.createElement('div');
+    wrapper.style.position = "relative";
+    wrapper.style.width = collage.offsetWidth + "px";
+    wrapper.style.height = collage.offsetHeight + "px";
+
+    const collageClone = collage.cloneNode(true);
+    collageClone.style.position = "absolute";
+    collageClone.style.top = "0";
+    collageClone.style.left = "0";
+
+    const overlayClone = overlays.cloneNode(true);
+    overlayClone.style.position = "absolute";
+    overlayClone.style.top = "0";
+    overlayClone.style.left = "0";
+    overlayClone.style.width = "100%";
+    overlayClone.style.height = "100%";
+
+    wrapper.appendChild(collageClone);
+    wrapper.appendChild(overlayClone);
+
+    document.body.appendChild(wrapper);
+
+    html2canvas(wrapper, {
+        useCORS: true,
+        backgroundColor: null
+    }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'JV-Collage.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        document.body.removeChild(wrapper);
+    });
+}
+</script>
+</body>
+</html>

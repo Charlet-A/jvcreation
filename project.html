@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JV Creations - Projects</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --bg-dark: #000000; /* Background set to black for orbs */
+            --text-main: #ffffff;
+            --text-muted: #888888;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- Modern Glass Orbs Animation Background --- */
+        #canvas1 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            filter: blur(80px); /* Softens shapes into Orbs */
+            opacity: 0.6;
+            z-index: -2;
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.12;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Back Button --- */
+        .back-home {
+            position: fixed;
+            top: 25px; right: 25px;
+            width: 50px; height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; text-decoration: none;
+            z-index: 2000;
+            transition: 0.4s;
+        }
+
+        .back-home:hover {
+            background: var(--primary); color: #000;
+            transform: scale(1.1) rotate(-15deg);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        /* --- Hero Header --- */
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 { 
+            font-family: 'Montserrat', sans-serif; 
+            font-size: 6rem; 
+            font-weight: 900;
+            background: linear-gradient(to right, #fff, var(--primary), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            animation: shine 5s linear infinite;
+            letter-spacing: 10px;
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+
+        /* --- Projects Section --- */
+        section { padding: 100px 10%; position: relative; }
+
+        h2 { 
+            font-family: 'Montserrat'; font-size: 2.5rem; 
+            margin-bottom: 60px; text-align: center;
+            letter-spacing: 4px; text-transform: uppercase;
+        }
+
+        h2::after {
+            content: ''; display: block; width: 60px; height: 3px;
+            background: var(--primary); margin: 20px auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+
+        .project-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 50px rgba(0, 210, 255, 0.2);
+        }
+
+        .icon-box { font-size: 50px; color: var(--primary); margin-bottom: 25px; }
+
+        .project-card h3 { font-size: 1.4rem; margin-bottom: 15px; letter-spacing: 1px; }
+
+        .project-card p {
+            font-size: 0.9rem; color: var(--text-muted);
+            line-height: 1.6; margin-bottom: 25px;
+        }
+
+        .btn-launch {
+            display: inline-block;
+            padding: 14px 35px;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .btn-launch:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 3.5rem; }
+            section { padding: 60px 5%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Animated Background Elements -->
+<canvas id="canvas1"></canvas>
+<div class="noise"></div>
+
+<!-- Back Button -->
+<a href="index.html" class="back-home" onclick="sessionStorage.setItem('jv_done','true')" title="Back to Home">
+    <i class="fa-solid fa-arrow-right-from-bracket fa-flip-horizontal"></i>
+</a>
+
+<!-- Header Section -->
+<header>
+    <div class="header-content">
+        <h1>Projects</h1>
+        <p style="letter-spacing: 8px; color: var(--text-muted); text-transform: uppercase; font-size: 0.9rem; margin-top: 15px; margin-bottom: 40px;">
+            JV Creations Workspace
+        </p>
+        
+        <button class="btn-launch" onclick="scrollToNextSection()">
+            VIEW PROJECTS <i class="fa-solid fa-arrow-down" style="margin-left: 10px; font-size: 11px;"></i>
+        </button>
+    </div>
+</header>
+
+<!-- Projects Section -->
+<section id="creative-editing">
+    <h2>Creative Editing</h2>
+    <div class="grid">
+        <div class="project-card">
+            <div class="icon-box"><i class="fa-solid fa-clapperboard"></i></div>
+            <h3>Video Templates</h3>
+            <p>Advanced cinematic template systems designed for professional video editing workflows.</p>
+            <a href="Template.html" class="btn-launch">Explore</a>
+        </div>
+        
+        <div class="project-card">
+            <div class="icon-box"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h3>Motion Graphics</h3>
+            <p>High-energy visual effects and animations created for modern brand storytelling.</p>
+            <a href="Tools.html"class="btn-launch">Explore</a>
+        </div>
+
+        <div class="project-card">
+            <div class="icon-box"><i class="fa-solid fa-images"></i></div>
+            <h3>Collage Studio</h3>
+            <p>A custom-built interactive tool for creating stunning photo and video collages.</p>
+            <a href="collage.html" class="btn-launch">Explore</a>
+        </div>
+    </div>
+</section>
+
+<!-- Background Animation Script -->
+<script>
+    const canvas = document.getElementById('canvas1');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particlesArray = [];
+    const colors = ['#3a86ff', '#8338ec', '#ff006e', '#00d2ff', '#ffbe0b'];
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 150 + 80;
+            this.speedX = Math.random() * 0.8 - 0.4;
+            this.speedY = Math.random() * 0.8 - 0.4;
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+
+            if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+            if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+        }
+        draw() {
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function init() {
+        particlesArray = [];
+        for (let i = 0; i < 12; i++) {
+            particlesArray.push(new Particle());
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particlesArray.length; i++) {
+            particlesArray[i].update();
+            particlesArray[i].draw();
+        }
+        requestAnimationFrame(animate);
+    }
+
+    init();
+    animate();
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        init();
+    });
+
+    function scrollToNextSection() {
+        window.scrollTo({
+            top: window.innerHeight,
+            behavior: "smooth"
+        });
+    }
+</script>
+
+</body>
+</html>

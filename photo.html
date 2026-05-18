@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Photo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {  --primary: #00d2ff;--bg: #09090b; --panel: #18181b; --accent: #3b82f6; --hover: #27272a; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #fff; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+      /* Crop List Styles - Ippo ore row-la varum */
+.crop-list { 
+    list-style: none; 
+    padding: 0; 
+    margin-top: 10px; 
+    display: flex;         /* Flexbox use panni side-by-side kondu varom */
+    flex-wrap: wrap;       /* Space illana adutha row-ku pogum */
+    gap: 8px;              /* Buttons-ku naduvula gap */
+}
+
+.crop-list li { 
+    background: #27272a; 
+    padding: 8px 12px;     /* Padding-ai konjam kuraichiruken row-la fix aaga */
+    border-radius: 6px; 
+    cursor: pointer; 
+    font-size: 12px; 
+    transition: 0.2s; 
+    border: 1px solid transparent;
+    flex: 1;               /* Ella button-um ore size-la irukka */
+    text-align: center;    /* Text center-la irukka */
+    min-width: 50px;       /* Romba chinna aagama irukka */
+}
+
+.crop-list li:hover { 
+    background: #3b82f6; 
+    border-color: #60a5fa;
+}
+        .crop-tag { font-size: 10px; background: #000; padding: 2px 6px; border-radius: 4px; color: #3b82f6; font-weight: bold; }
+
+        .sidebar-tabs { width: 70px; background: #000; display: flex; flex-direction: column; align-items: center; padding-top: 20px; border-right: 1px solid #27272a; z-index: 10; }
+        .tab-btn { background: none; border: none; color: #71717a; font-size: 20px; padding: 15px 0; cursor: pointer; width: 100%; transition: 0.3s; }
+        .tab-btn.active { color: var(--accent); background: var(--hover); border-left: 3px solid var(--accent); }
+
+        .panel-content { width: 300px; background: var(--panel); padding: 20px; display: none; overflow-y: auto; border-right: 1px solid #27272a; }
+        .panel-content.active { display: flex; flex-direction: column; gap: 15px; }
+        h3 { font-size: 14px; margin-bottom: 5px; color: #a1a1aa; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #333; padding-bottom: 5px; width: 100%; }
+
+        .grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+        .grid-item { background: #27272a; border-radius: 6px; padding: 10px; text-align: center; cursor: pointer; transition: 0.2s; font-size: 22px; border: 1px solid transparent; }
+        .grid-item:hover { background: #3f3f46; border-color: var(--accent); }
+        
+        .adj-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+        .adj-group label { font-size: 12px; color: #ccc; }
+
+        .text-tool { background: #222; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+        select, input[type="color"], input[type="number"] { width: 100%; padding: 8px; background: #333; color: white; border: 1px solid #444; border-radius: 4px; margin-top: 5px; cursor: pointer; }
+        
+        .fx-preview-btn { height: 60px; border-radius: 8px; border: 2px solid #333; cursor: pointer; position: relative; overflow: hidden; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+        .fx-preview-btn:hover { border-color: var(--accent); transform: scale(1.05); }
+        .fx-icon { font-size: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+
+        .frame-btn { height: 40px; margin-bottom: 5px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #444; }
+
+        .main-editor { flex: 1; display: flex; flex-direction: column; background: #111; position: relative; }
+        header { height: 60px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #27272a; }
+        .canvas-wrap { flex: 1; display: flex; justify-content: center; align-items: center; overflow: auto; padding: 20px; }
+        canvas { box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+
+        .header-actions { display: flex; gap: 10px; }
+        .btn-top { padding: 8px 15px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; font-size: 12px; }
+        .btn-reset-top { background: #dc2626; color: white; }
+        .btn-save-top { background: #10b981; color: white; }
+
+        .upload-btn { background: var(--accent); color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        .reset-btn { background: #dc2626; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; width: 100%; font-size: 11px; margin-top: 5px; }
+     /* --- NEW: Back to Home Arrow Button --- */
+        .back-home {
+            position: relative;   /* fixed -> relative */
+    top: 0;
+    right: 0;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            z-index: 2000;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .back-home i {
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        .back-home:hover {
+            background: var(--primary);
+            color: #000;
+            transform: scale(1.1) rotate(-15deg);
+            box-shadow: 0 0 20px var(--primary);
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar-tabs">
+    <button class="tab-btn active" onclick="showPanel('p-file')">📁</button>
+    <button class="tab-btn" onclick="showPanel('p-crop')">✂️</button>
+    <button class="tab-btn" onclick="showPanel('p-adjust')">🎨</button>
+    <button class="tab-btn" onclick="showPanel('p-text')">Aa</button>
+    <button class="tab-btn" onclick="showPanel('p-emoji')">😊</button>
+    <button class="tab-btn" onclick="showPanel('p-shapes')">⬢</button>
+    <button class="tab-btn" onclick="showPanel('p-effects')">✨</button>
+    <button class="tab-btn" onclick="showPanel('p-music')">🎵</button>
+</div>
+
+<div class="side-panels">
+    <div id="p-file" class="panel-content active">
+        <h3>File</h3>
+        <input type="file" id="imgInput" hidden onchange="loadImage(event)">
+        <button class="upload-btn" onclick="document.getElementById('imgInput').click()">IMPORT PHOTO</button>
+    </div>
+
+    <div id="p-crop" class="panel-content">
+        <h3>Transform & Size</h3>
+        <div class="adj-group">
+            <label>Canvas Width</label>
+            <input type="number" id="canvW" value="800" onchange="resizeCanvas()">
+            <label>Canvas Height</label>
+            <input type="number" id="canvH" value="500" onchange="resizeCanvas()">
+        </div>
+        
+        <button class="upload-btn" onclick="addCropBox()">ENABLE CROP BOX</button>
+        
+        <h3 style="margin-top:20px;">Aspect Ratio (Crop)</h3>
+        <ul class="crop-list">
+            <li onclick="setCropRatio(1/1)"><span class="crop-tag">1:1</span></li>
+            <li onclick="setCropRatio(4/5)"><span class="crop-tag">4:5</span></li>
+            <li onclick="setCropRatio(16/9)"><span class="crop-tag">16:9</span></li>
+            <li onclick="setCropRatio(9/16)"><span class="crop-tag">9:16</span></li>
+            <li onclick="setCropRatio(1.9/1)"><span class="crop-tag">1.9:1</span></li>
+        </ul>
+
+        <button class="upload-btn" style="background:#10b981; margin-top:10px;" onclick="executeCrop()">APPLY CROP</button>
+    </div>
+
+    <div id="p-adjust" class="panel-content">
+        <h3>Adjust</h3>
+        <div class="adj-group">
+            <label>Brightness</label>
+            <input type="range" id="br" min="-1" max="1" step="0.05" value="0" oninput="apply()">
+        </div>
+        <div class="adj-group">
+            <label>Contrast</label>
+            <input type="range" id="ct" min="-1" max="1" step="0.05" value="0" oninput="apply()">
+        </div>
+        <div style="margin-top:20px;">
+            <h3>BG Remover</h3>
+            <button class="upload-btn" style="background:#7c3aed" onclick="removeBG()">REMOVE BACKGROUND</button>
+        </div>
+    </div>
+
+    <div id="p-text" class="panel-content">
+        <h3>Text Tools</h3>
+        <button class="upload-btn" onclick="addText()">+ ADD NEW TEXT</button>
+        <div class="text-tool">
+            <label>Font Family</label>
+            <select id="fontFamily" onchange="updateText()">
+                 <option value="Arial">Arial</option>
+                <option value="Times New Roman">Classic</option>
+                <option value="Courier New">Typewriter</option>
+                <option value="Brush Script MT">Cursive</option>
+                <option value="Impact">Bold Impact</option>
+            </select>
+        </div>
+        <div class="text-tool">
+            <label>Text Color</label>
+            <input type="color" id="textColor" value="#ffffff" onchange="updateText()">
+        </div>
+    </div>
+
+    <div id="p-emoji" class="panel-content">
+        <h3>Emojis</h3>
+        <div class="grid-container" id="emoji-grid"></div>
+        <button class="reset-btn" onclick="resetCategory('text')">CLEAR ALL</button>
+    </div>
+
+    <div id="p-shapes" class="panel-content">
+       <h3>Shapes</h3>
+        <div class="grid-container">
+            <div class="grid-item" onclick="addShape('rect')">⬛</div>
+            <div class="grid-item" onclick="addShape('circle')">⬤</div>
+            <div class="grid-item" onclick="addShape('star')">⭐</div>
+            <div class="grid-item" onclick="addShape('triangle')">▲</div>
+            <div class="grid-item" onclick="addShape('heart')">❤️</div>
+            <div class="grid-item" onclick="addShape('hex')">⬢</div>
+            <div class="grid-item" onclick="addShape('diamond')">◆</div>
+        </div>
+         <h3>Frames</h3>
+         <div class="grid-container" style="grid-template-columns: 1fr 1fr;">
+            <div class="frame-btn" style="border-color:#ffd700;" onclick="addFrame('#ffd700', 15)">GOLD</div>
+            <div class="frame-btn" style="border-color:#3b82f6;" onclick="addFrame('#3b82f6', 15)">NEON</div>
+            <div class="frame-btn" style="border-color:#8b4513;" onclick="addFrame('#8b4513', 20)">WOOD</div>
+            <div class="frame-btn" style="border: 2px dashed #fff;" onclick="addFrame('#fff', 5)">DASHED</div>
+            <div class="frame-btn" style="background:linear-gradient(to right, red, blue); border:none; height:36px;" onclick="addFrame('#6366f1', 25)">GRADIENT</div>
+        </div>
+        <button class="reset-btn" onclick="resetCategory('frame')">REMOVE FRAMES</button>
+    </div>
+
+    <div id="p-effects" class="panel-content">
+        <h3>Pro Visual Effects</h3>
+         <div class="grid-container" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="fx-preview-btn" onclick="addEff('Grayscale')" style="background-color:#555;"><span class="fx-icon">🌓</span></div>
+            <div class="fx-preview-btn" onclick="addEff('Sepia')" style="background-color:#704214;"><span class="fx-icon">📜</span></div>
+            <div class="fx-preview-btn" onclick="addEff('Kodachrome')" style="background-color:#b22222;"><span class="fx-icon">🎞️</span></div>
+            <div class="fx-preview-btn" onclick="addEff('Invert')" style="background-color:#fff;"><span class="fx-icon" style="filter:invert(1)">☯️</span></div>
+            <div class="fx-preview-btn" onclick="addEff('Pixelate')" style="background-color:#444;"><span class="fx-icon">👾</span></div>
+            <div class="fx-preview-btn" onclick="addEff('Blur')" style="background-color:#444; filter:blur(1px);"><span class="fx-icon">🌫️</span></div>
+            <div class="fx-preview-btn" onclick="addEff('HDR')" style="background: linear-gradient(to bottom, #3b82f6, #ef4444);"><span class="fx-icon">💎</span></div>
+            <div class="fx-preview-btn" onclick="addEff('NightVision')" style="background-color:#0f0;"><span class="fx-icon">🕶️</span></div>
+            <div class="fx-preview-btn" onclick="addEff('Dramatic')" style="background-color:#000;"><span class="fx-icon">🎭</span></div>
+            <div class="fx-preview-btn" onclick="addEff('Sharp')" style="background-color:#222; border:1px solid #fff;"><span class="fx-icon">✨</span></div>
+            <div class="fx-preview-btn" onclick="addEff('Emboss')" style="background-color:#888; box-shadow: inset 2px 2px 5px #000;"><span class="fx-icon">🗿</span></div>
+            <div class="fx-preview-btn" onclick="resetEff()" style="background-color:#dc2626;"><span class="fx-icon">🔄</span></div>
+        </div>
+    </div>
+
+    <div id="p-music" class="panel-content">
+        <h3>Music</h3>
+        <input type="file" accept="audio/*" onchange="playMusic(event)">
+        <audio id="mPlayer" controls style="width:100%; margin-top:10px;"></audio>
+    </div>
+</div>
+
+<div class="main-editor">
+    <header>
+        <div style="font-weight:900; color:var(--accent);">PRO EDIT MASTER</div>
+        <div class="header-actions">
+            <button class="btn-top btn-reset-top" onclick="canvas.clear(); canvas.backgroundColor='#222'; canvas.renderAll();">RESET</button>
+            <button class="btn-top btn-save-top" onclick="download()">DOWNLOAD</button>
+            <a href="index.html#create" class="back-home" onclick="sessionStorage.setItem('jv_done','true')" title="Back to Home">
+    <i class="fa-solid fa-arrow-right-from-bracket fa-flip-horizontal"></i>
+</a>
+        </div>
+    </header>
+    <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+</div>
+<script>
+    const canvas = new fabric.Canvas('canvas', { width: 800, height: 500, backgroundColor: '#222' });
+    let cropRect;
+
+    // --- EMOJI GRID ---
+    const emojis = ['❤️','🔥','😂','😎','😍','✨','🙌','🚀','🎉','💡','💯','✅','🌟','🌈','📸','🎈','👑','⚡','🦄','🍀','🧿','💎','🎯','🔔'];
+    const eGrid = document.getElementById('emoji-grid');
+    emojis.forEach(e => {
+        let div = document.createElement('div'); div.className = 'grid-item'; div.innerText = e;
+        div.onclick = () => { canvas.add(new fabric.Text(e, { fontSize: 50, left: 100, top: 100, name: 'text' })); };
+        eGrid.appendChild(div);
+    });
+
+    function showPanel(id) {
+        document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function loadImage(e) {
+        const reader = new FileReader();
+        reader.onload = (f) => {
+            fabric.Image.fromURL(f.target.result, (img) => {
+                img.scaleToWidth(600);
+                canvas.clear().add(img).centerObject(img).setActiveObject(img);
+            });
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    }
+
+    // --- CROP LOGIC ---
+    function addCropBox() {
+        if (cropRect) canvas.remove(cropRect);
+        cropRect = new fabric.Rect({
+            fill: 'rgba(0,0,0,0.3)', stroke: '#3b82f6', strokeWidth: 2, strokeDashArray: [5, 5],
+            width: 300, height: 300, left: 100, top: 100, cornerColor: '#3b82f6',
+            cornerSize: 10, transparentCorners: false, name: 'cropBox'
+        });
+        canvas.add(cropRect);
+        canvas.setActiveObject(cropRect);
+    }
+
+    function setCropRatio(ratio) {
+        if (!cropRect) addCropBox();
+        const currentWidth = cropRect.width * cropRect.scaleX;
+        cropRect.set({ height: currentWidth / ratio, scaleY: 1 });
+        canvas.renderAll();
+    }
+
+    function executeCrop() {
+        const activeImage = canvas.getObjects().find(obj => obj.type === 'image');
+        if (!activeImage || !cropRect) return alert("Import photo & Enable crop box!");
+        const el = activeImage;
+        const cb = cropRect;
+        const clipPath = new fabric.Rect({
+            left: (cb.left - el.left) / el.scaleX - (el.width / 2),
+            top: (cb.top - el.top) / el.scaleY - (el.height / 2),
+            width: (cb.width * cb.scaleX) / el.scaleX,
+            height: (cb.height * cb.scaleY) / el.scaleY,
+            absolutePositioned: false
+        });
+        el.set({ clipPath: clipPath });
+        canvas.remove(cropRect);
+        cropRect = null;
+        canvas.renderAll();
+    }
+
+    // --- ADJUSTMENTS (FIXED) ---
+    function apply() {
+        const obj = canvas.getObjects().find(o => o.type === 'image');
+        if (obj) {
+            obj.filters = [
+                new fabric.Image.filters.Brightness({ brightness: parseFloat(document.getElementById('br').value) }),
+                new fabric.Image.filters.Contrast({ contrast: parseFloat(document.getElementById('ct').value) })
+            ];
+            obj.applyFilters();
+            canvas.renderAll();
+        }
+    }
+
+    // --- EFFECTS (FIXED) ---
+    function addEff(name) {
+        const obj = canvas.getObjects().find(o => o.type === 'image');
+        if (obj) {
+            let filter;
+            if (name === 'Sharp') filter = new fabric.Image.filters.Convolute({ matrix: [0, -1, 0, -1, 5, -1, 0, -1, 0] });
+            else if (name === 'HDR') filter = new fabric.Image.filters.Contrast({ contrast: 0.5 });
+            else if (name === 'NightVision') filter = new fabric.Image.filters.ColorMatrix({ matrix: [0,0,0,0,0, 0,1,0,0,0, 0,0,0,0,0, 0,0,0,1,0] });
+            else if (fabric.Image.filters[name]) filter = new fabric.Image.filters[name]();
+            
+            if (filter) { obj.filters.push(filter); obj.applyFilters(); canvas.renderAll(); }
+        }
+    }
+
+    function resetEff() {
+        const obj = canvas.getObjects().find(o => o.type === 'image');
+        if(obj) { obj.filters = []; obj.applyFilters(); canvas.renderAll(); }
+    }
+
+    // --- SHAPES (FIXED) ---
+    function addShape(t) {
+        let s;
+        const cfg = { left: 200, top: 200, fill: '#3b82f6', width: 100, height: 100 };
+        if(t==='rect') s = new fabric.Rect(cfg);
+        else if(t==='circle') s = new fabric.Circle({ ...cfg, radius: 50 });
+        else if(t==='triangle') s = new fabric.Triangle(cfg);
+        else if(t==='star') s = new fabric.Polyline([{x:50,y:0},{x:63,y:38},{x:100,y:38},{x:69,y:59},{x:82,y:100},{x:50,y:75},{x:18,y:100},{x:31,y:59},{x:0,y:38},{x:37,y:38}], { ...cfg, fill: 'gold' });
+        else if(t==='heart') s = new fabric.Path('M 272.70141,238.71731 C 206.46141,238.71731 152.70141,292.47731 152.70141,358.71731 C 152.70141,493.47282 288.63461,528.41746 411.75881,642.69466 C 532.89381,528.41746 670.81621,493.47282 670.81621,358.71731 C 670.81621,292.47731 617.05621,238.71731 550.81621,238.71731 C 484.57621,238.71731 430.81621,292.47731 430.81621,358.71731 C 430.81621,292.47731 376.57141,238.71731 310.33141,238.71731 Z', { ...cfg, scaleX: 0.2, scaleY: 0.2 });
+        else s = new fabric.Rect(cfg); // Default
+        
+        canvas.add(s).setActiveObject(s);
+    }
+
+    // --- FRAMES (FIXED) ---
+    function addFrame(color, width) {
+        resetCategory('frame');
+        const img = canvas.getObjects().find(o => o.type === 'image');
+        if (img) {
+            const rect = img.getBoundingRect();
+            const frame = new fabric.Rect({
+                left: rect.left, top: rect.top, width: rect.width, height: rect.height,
+                fill: 'transparent', stroke: color, strokeWidth: width,
+                selectable: false, evented: false, name: 'frame'
+            });
+            canvas.add(frame).renderAll();
+        }
+    }
+
+    // --- TEXT TOOLS ---
+    function addText() {
+        const text = new fabric.IText('Edit Me', { left: 100, top: 100, fontFamily: 'Arial', fill: '#fff', name: 'text' });
+        canvas.add(text).setActiveObject(text);
+    }
+
+    function updateText() {
+        const obj = canvas.getActiveObject();
+        if (obj && (obj.type === 'i-text' || obj.type === 'text')) {
+            obj.set({ fontFamily: document.getElementById('fontFamily').value, fill: document.getElementById('textColor').value });
+            canvas.renderAll();
+        }
+    }
+
+    // --- SYSTEM FUNCTIONS ---
+    function resetCategory(type) {
+        canvas.getObjects().filter(obj => obj.name === type || obj.type === type).forEach(obj => canvas.remove(obj));
+    }
+
+    function removeBG() {
+        const obj = canvas.getObjects().find(o => o.type === 'image');
+        if (obj) {
+            obj.filters.push(new fabric.Image.filters.RemoveColor({ color: '#ffffff', threshold: 0.2 }));
+            obj.applyFilters(); canvas.renderAll();
+        }
+    }
+
+    function playMusic(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const url = URL.createObjectURL(file);
+            const player = document.getElementById('mPlayer');
+            player.src = url;
+            player.play();
+        }
+    }
+
+    function download() {
+        const link = document.createElement('a');
+        link.download = 'pro_edit_2026.png';
+        link.href = canvas.toDataURL({ format: 'png', quality: 1.0 });
+        link.click();
+    }
+
+    function resizeCanvas() {
+        canvas.setDimensions({ width: parseInt(document.getElementById('canvW').value), height: parseInt(document.getElementById('canvH').value) });
+    }
+</script>

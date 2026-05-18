@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        :root {
+             --primary: #00d2ff;
+            --neon-blue: #00d2ff;
+            --neon-purple: #9d50bb;
+            --bg-dark: #010103;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            perspective: 1200px;
+        }
+
+        #particleCanvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(0.5px) drop-shadow(0 0 2px rgba(0, 210, 255, 0.6));
+        }
+
+        .card-container {
+            position: relative;
+            width: 400px;
+            height: 550px;
+            z-index: 10;
+            transform-style: preserve-3d;
+        }
+
+        .card-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            padding: 3px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5, #9d50bb, #6e48aa);
+            background-size: 300% 300%;
+            animation: gradientMove 6s ease infinite;
+            box-shadow: 0 0 30px rgba(157, 80, 187, 0.4);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .signup-wrapper { 
+            transform: rotateY(180deg); 
+        }
+
+        .login-card, .signup-card {
+            width: 100%;
+            height: 100%;
+            padding: 50px 40px;
+            background: rgba(1, 1, 3, 0.95);
+            border-radius: 17px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            color: #fff;
+            letter-spacing: 4px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-purple);
+        }
+
+        .input-box {
+            position: relative;
+            margin-bottom: 30px;
+            z-index: 15;
+        }
+
+        .input-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 0 10px 35px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: 0.4s;
+            position: relative;
+            z-index: 16;
+        }
+
+        .input-box i {
+            position: absolute;
+            left: 5px; top: 12px;
+            color: var(--neon-blue);
+            z-index: 17;
+        }
+
+        .input-box input:focus { 
+            border-image: linear-gradient(to right, #00d2ff, #9d50bb) 1;
+        }
+
+        .input-box label {
+            position: absolute;
+            left: 35px; top: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            transition: 0.3s;
+            z-index: 15;
+        }
+
+        .input-box input:focus ~ label,
+        .input-box input:valid ~ label {
+            top: -20px; font-size: 11px; color: #fff;
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        .options-link {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -15px;
+            margin-bottom: 20px;
+            font-size: 11px;
+        }
+
+        .options-link a {
+            color: rgba(255, 255, 255, 0.315);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .options-link a:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+        }
+
+        .btn-container {
+            position: relative;
+            width: 100%; height: 50px;
+            margin-top: 10px;
+            margin-bottom: 35px; 
+            overflow: hidden;
+            border-radius: 5px;
+            z-index: 20;
+        }
+
+        .btn-container button {
+            width: 100%; height: 100%;
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            position: relative;
+            z-index: 21;
+            transition: 0.5s;
+        }
+
+        .btn-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-container:hover::before { left: 100%; }
+        .btn-container:hover button {
+            background: rgba(0, 210, 255, 0.15);
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        .switch-text {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            padding-top: 10px;
+            position: relative;
+            z-index: 25;
+        }
+
+        .switch-text span {
+            color: var(--neon-blue);
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 5px;
+            transition: 0.3s;
+        }
+
+        .switch-text span:hover { color: #fff; text-shadow: 0 0 5px var(--neon-blue); }
+
+        .scanline {
+            width: 100%; height: 10px;
+            background: linear-gradient(to bottom, transparent, rgba(157, 80, 187, 0.1), transparent);
+            position: absolute;
+            left: 0; top: 0;
+            opacity: 0.3;
+            animation: scan 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scan { 0% { top: -20%; } 100% { top: 120%; } }
+        
+        /* --- NEW: Back to Home Arrow Button --- */
+        .back-home {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            z-index: 2000;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .back-home i {
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        .back-home:hover {
+            background: var(--primary);
+            color: #000;
+            transform: scale(1.1) rotate(-15deg);
+            box-shadow: 0 0 20px var(--primary);
+            border-color: var(--primary);
+        }
+.toast{
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0,255,150,0.15);
+    color: white;
+    padding: 12px 20px;
+    border-left: 4px solid #00ff99;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0,255,150,0.3);
+    opacity: 0;
+    transform: translateX(100px);
+    transition: 0.5s;
+    z-index: 9999;
+}
+.toast.show{
+    opacity: 1;
+    transform: translateX(0);
+}
+    </style>
+</head>
+<body>
+<a href="index.html" class="back-home" onclick="sessionStorage.setItem('jv_done','true')" title="Back to Home">
+    <i class="fa-solid fa-arrow-right-from-bracket fa-flip-horizontal"></i>
+</a>
+    <canvas id="particleCanvas"></canvas>
+<div id="toast" class="toast">Signup Successful! Please Login</div>
+    <div class="card-container" id="mainCard">
+        
+        <div class="card-wrapper login-wrapper" id="loginWrapper">
+            <div class="login-card">
+                <div class="scanline"></div>
+                <div class="header-title">USER_LOGIN</div>
+                
+                <form action="login_process.php" method="POST">
+                    <div class="input-box">
+                        <i class="fas fa-user"></i>
+                       <input type="email" name="email" required>
+<label>Email</label>
+                    </div>
+
+                    <div class="input-box">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" required>
+                        <label>Password</label>
+                    </div>
+
+                    <div class="options-link">
+                        <a href="#">Forgot Password?</a>
+                    </div>
+
+                    <div class="btn-container">
+                        <button type="submit" name="login">Sign In</button>
+                    </div>
+
+                    <p class="switch-text">New here? <span onclick="toggleCard()">Create Account</span></p>
+                </form>
+            </div>
+        </div>
+
+        <div class="card-wrapper signup-wrapper" id="signupWrapper">
+            <div class="signup-card">
+                <div class="scanline"></div>
+                <div class="header-title">REGISTER</div>
+                
+                <form action="signup.php" method="POST">
+                    <div class="input-box">
+                        <i class="fas fa-user-plus"></i>
+                        <input type="text" name="name" required>
+                        <label>Full Name</label>
+                    </div>
+
+                    <div class="input-box">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" required>
+                        <label>Email Address</label>
+                    </div>
+
+                    <div class="input-box">
+                        <i class="fas fa-key"></i>
+                        <input type="password" name="password" required>
+                        <label>Set Password</label>
+                    </div>
+
+                    <div class="btn-container">
+                       <button type="submit" name="signup">Initialize</button>
+                    </div>
+
+                    <p class="switch-text">Joined already? <span onclick="toggleCard()">Login Now</span></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isFlipped = false;
+        
+        function toggleCard() {
+            isFlipped = !isFlipped;
+            gsap.to("#mainCard", { 
+                duration: 0.8, 
+                rotationY: isFlipped ? 180 : 0, 
+                ease: "back.out(1.4)",
+                onComplete: () => {
+                    if(isFlipped) {
+                        document.getElementById('loginWrapper').style.pointerEvents = 'none';
+                        document.getElementById('signupWrapper').style.pointerEvents = 'auto';
+                    } else {
+                        document.getElementById('loginWrapper').style.pointerEvents = 'auto';
+                        document.getElementById('signupWrapper').style.pointerEvents = 'none';
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            const rotateX = (window.innerHeight / 2 - e.clientY) / 35;
+            const rotateY = (e.clientX - window.innerWidth / 2) / 35;
+            if(!gsap.isTweening("#mainCard")) {
+                gsap.to("#mainCard", { 
+                    rotationX: rotateX, 
+                    rotationY: isFlipped ? 180 + rotateY : rotateY, 
+                    duration: 0.5, ease: "power1.out"
+                });
+            }
+        });
+
+        // Particle System
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const mouse = { x: null, y: null, radius: 180 };
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 300; i++) { particles.push(new Particle()); }
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.5 + 0.8;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.vx = (Math.random() - 0.5) * 0.3;
+                this.vy = (Math.random() - 0.5) * 0.3;
+                this.density = (Math.random() * 30) + 1;
+                const colors = ['#00d2ff', '#9d50bb', '#ffffff', '#3a7bd5'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.opacity = Math.random() * 0.8 + 0.2;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            update() {
+                this.baseX += this.vx;
+                this.baseY += this.vy;
+                if (this.baseX > canvas.width || this.baseX < 0) this.vx *= -1;
+                if (this.baseY > canvas.height || this.baseY < 0) this.vy *= -1;
+
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < mouse.radius) {
+                    let force = (mouse.radius - distance) / mouse.radius;
+                    this.x -= (dx / distance) * force * this.density;
+                    this.y -= (dy / distance) * force * this.density;
+                } else {
+                    if (this.x !== this.baseX) this.x -= (this.x - this.baseX) / 25;
+                    if (this.y !== this.baseY) this.y -= (this.y - this.baseY) / 25;
+                }
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', init);
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        init(); animate();
+        gsap.from("#mainCard", { duration: 1.2, opacity: 0, y: 70, scale: 0.8, ease: "power4.out" });
+        const params = new URLSearchParams(window.location.search);
+
+if(params.get("success") === "1"){
+    const toast = document.getElementById("toast");
+
+    toast.classList.add("show");
+
+    setTimeout(()=>{
+        toast.classList.remove("show");
+    }, 3000);
+}
+    </script>
+</body>
+</html>

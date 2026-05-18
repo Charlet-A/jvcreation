@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Video</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  /* Base Styles */
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+  body{background:#0f172a;color:#fff;display:flex;height:100vh;overflow:hidden}
+  #videoUpload{display:none;}
+
+  /* Trim UI Alignment */
+  .trim-box{width:450px;max-width:90%;padding:20px 10px;display:flex;flex-direction:column;gap:15px;margin:auto;}
+  .trim-line{position:relative;width:100%;height:10px;background:#334155;border-radius:20px;margin:10px 0;}
+  #trimSelection{position:absolute;height:100%;background:#38bdf8;border-radius:20px;left:0;width:100%;z-index:1;}
+  .trim-slider{position:absolute;width:100%;top:-5px;appearance:none;background:none;pointer-events:none;z-index:2;}
+  .trim-slider::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #38bdf8;cursor:pointer;pointer-events:auto;box-shadow:0 0 10px rgba(0,0,0,0.5);}
+
+  /* Sidebar */
+  .sidebar{width:100px;background:#111827;padding:20px 10px;border-right:1px solid #1f2937;display:flex;flex-direction:column;align-items:center;gap:20px}
+  .tool{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:.3s;color:#94a3b8;width:100%}
+  .tool i{font-size:24px;padding:15px;background:#1f2937;border-radius:12px;transition:.3s}
+  .tool span{font-size:12px;font-weight:500}
+  .tool:hover i, .tool.active i{background:#38bdf8;color:#000;transform:translateY(-3px);box-shadow:0 0 15px rgba(56,189,248,0.5)}
+  .tool.active span{color:#38bdf8}
+
+  .main{flex:1;display:flex;flex-direction:column;background:#020617}
+  header{height:60px;background:#111827;display:flex;justify-content:space-between;align-items:center;padding:0 25px;border-bottom:1px solid #1f2937}
+  
+  .control-panel{background:#1e293b;padding:20px;display:none;border-bottom:1px solid #38bdf8; max-height: 400px; overflow-y: auto;}
+  .btn{padding:8px 18px;border:none;border-radius:6px;cursor:pointer;font-weight:bold; transition: 0.2s;}
+  .upload{background:#38bdf8;color:#000}
+  .apply-btn{background:#38bdf8;color:#000;margin-top: 10px; width: 100%;}
+
+  /* Panels Alignment */
+  .text-tool-row { display: flex; gap: 15px; align-items: center; margin-bottom: 15px; }
+  .text-input-styled { padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; width: 100%; outline: none; }
+  
+  .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 10px; margin-top: 10px; }
+  .grid-item, .fx-preview-btn { background: #334155; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+  .grid-item:hover, .fx-preview-btn:hover { background: #38bdf8; color: #000; transform: scale(1.05); }
+  
+  .fx-icon { font-size: 20px; }
+  
+  .frames-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .frame-btn { padding: 10px; border: 2px solid transparent; border-radius: 6px; cursor: pointer; text-align: center; font-weight: bold; font-size: 12px; background: #334155; }
+  .frame-btn:hover { opacity: 0.8; }
+
+  label { font-size: 13px; color: #94a3b8; display: block; margin-bottom: 5px; margin-top: 10px;}
+  select { padding: 8px; border-radius: 5px; background: #0f172a; color: white; border: 1px solid #334155; outline: none;}
+
+  .preview-container{flex:1;display:flex;justify-content:center;align-items:center;padding:20px;position:relative;background:#000;overflow:hidden;}
+  video{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;}
+  #overlay-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:2rem;font-weight:bold;pointer-events:none;display:none;z-index:10; text-align: center; white-space: pre-wrap;}
+
+  .timeline{height:120px;background:#111827;padding:15px 25px;border-top:1px solid #1f2937}
+  .timeline-track{height:50px;background:#1f2937;border-radius:8px;margin-top:10px;display:flex;align-items:center;padding:0 15px}
+   /* --- NEW: Back to Home Arrow Button --- */
+        .back-home {
+            position: relative;   /* fixed -> relative */
+    top: 0;
+    right: 0;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            z-index: 2000;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .back-home i {
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+       .back-home:hover{
+    background: rgb(18, 199, 175);
+    color: #000 ;
+    transform: scale(1.1) rotate(-15deg);
+    box-shadow: 0 0 20px rgb(18, 199, 175);
+    border-color: rgb(18, 199, 175);
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="tool" onclick="showPanel('trim-panel', this)"><i class="fa fa-cut"></i><span>Trim</span></div>
+  <div class="tool" onclick="showPanel('text-panel', this)"><i class="fa fa-font"></i><span>Text</span></div>
+  <div class="tool" onclick="showPanel('filter-panel', this)"><i class="fa fa-wand-magic-sparkles"></i><span>Filters</span></div>
+  <div class="tool" onclick="showPanel('speed-panel', this)"><i class="fa fa-gauge"></i><span>Speed</span></div>
+</div>
+
+<div class="main">
+  <header>
+    <h2>JV CREATIONS <span style="color:#38bdf8">STUDIO</span></h2>
+   <div style="display:flex; align-items:center; gap:12px;">
+  <label for="videoUpload" 
+         class="btn upload" 
+         style="display:flex; align-items:center; gap:8px; margin:0;">
+    <i class="fa fa-upload"></i> Import
+  </label>
+
+  <input type="file" id="videoUpload" accept="video/*">
+
+  <button class="btn" style="background:#10b981;color:white;" onclick="exportVideo()">
+  Export
+</button>
+
+  <a href="index.html#create" 
+     class="btn back-home"
+     onclick="sessionStorage.setItem('jv_done','true')"
+     title="Back to Home">
+    <i class="fa-solid fa-arrow-right-from-bracket fa-flip-horizontal"></i>
+  </a>
+</div>
+  </header>
+
+  <div id="trim-panel" class="control-panel">
+    <div class="trim-box">
+      <div style="display:flex; justify-content:space-between; color:#94a3b8; font-size:13px">
+        <span>Start: <b id="startTime">0:00</b></span>
+        <span>End: <b id="endTime">0:00</b></span>
+      </div>
+      <div class="trim-line">
+        <div id="trimSelection"></div>
+        <input type="range" id="trimStart" class="trim-slider" min="0" step="0.1" value="0" oninput="updateTrimUI()">
+        <input type="range" id="trimEnd" class="trim-slider" min="0" step="0.1" value="100" oninput="updateTrimUI()">
+      </div>
+      <button class="btn apply-btn" onclick="applyTrim()">Apply Trim Cut</button>
+    </div>
+  </div>
+
+  <div id="text-panel" class="control-panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 style="color: #38bdf8; font-size: 16px;">Text Tools</h3>
+        <button class="btn upload" onclick="addText()" style="font-size: 11px;">+ ADD NEW</button>
+    </div>
+    <div class="text-tool-row">
+        <div style="flex: 1;">
+            <label>Font Style</label>
+            <select id="fontFamily" onchange="updateTextStyle()" style="width: 100%;">
+                <option value="Arial">Arial</option>
+                <option value="Times New Roman">Classic</option>
+                <option value="Courier New">Typewriter</option>
+                <option value="Brush Script MT">Cursive</option>
+                <option value="Impact">Bold Impact</option>
+            </select>
+        </div>
+        <div style="width: 60px;">
+            <label>Color</label>
+            <input type="color" id="textColor" value="#ffffff" onchange="updateTextStyle()" style="width: 100%; height: 35px; border: none; background: none; cursor: pointer;">
+        </div>
+    </div>
+    <input type="text" id="textInput" class="text-input-styled" placeholder="Type here..." oninput="updateText(this.value)">
+    <label>Emojis & Stickers</label>
+    <div class="grid-container">
+        <div class="grid-item" onclick="addEmoji('❤️')">❤️</div>
+        <div class="grid-item" onclick="addEmoji('🔥')">🔥</div>
+        <div class="grid-item" onclick="addEmoji('😍')">😍</div>
+        <div class="grid-item" onclick="addEmoji('😂')">😂</div>
+        <div class="grid-item" onclick="addEmoji('✨')">✨</div>
+        <div class="grid-item" onclick="addShape('⬛')">⬛</div>
+        <div class="grid-item" onclick="addShape('⬤')">⬤</div>
+        <div class="grid-item" onclick="addSticker('🎯')">🎯</div>
+        <div class="grid-item" onclick="addSticker('👑')">👑</div>
+    </div>
+    <button class="btn apply-btn" onclick="applyText()">Apply Text</button>
+    <button class="btn apply-btn" onclick="removeEdit()" style="background:#dc2626; margin-top:10px;">Remove Edit</button>
+  </div>
+
+  <div id="filter-panel" class="control-panel">
+    <h3 style="color:#38bdf8; margin-bottom:10px; font-size: 16px;">Visual Effects</h3>
+    <div class="grid-container">
+        <div class="fx-preview-btn" onclick="addEff('Grayscale')" title="Grayscale"><span class="fx-icon">🌓</span></div>
+        <div class="fx-preview-btn" onclick="addEff('Sepia')" title="Sepia"><span class="fx-icon">📜</span></div>
+        <div class="fx-preview-btn" onclick="addEff('Invert')" title="Invert"><span class="fx-icon">☯️</span></div>
+        <div class="fx-preview-btn" onclick="addEff('Blur')" title="Blur"><span class="fx-icon">🌫️</span></div>
+        <div class="fx-preview-btn" onclick="addEff('HDR')" title="HDR"><span class="fx-icon">💎</span></div>
+        <div class="fx-preview-btn" onclick="resetEff()" title="Reset" style="background:#dc2626"><span class="fx-icon">🔄</span></div>
+    </div>
+    <h3 style="color:#38bdf8; margin:20px 0 10px; font-size: 16px;">Frames</h3>
+    <div class="frames-grid">
+        <div class="frame-btn" style="border-color:#ffd700; color:#ffd700" onclick="addFrame('#ffd700', 15)">GOLD</div>
+        <div class="frame-btn" style="border-color:#3b82f6; color:#3b82f6" onclick="addFrame('#3b82f6', 15)">NEON</div>
+        <div class="frame-btn" style="border-color:#fff; color:#fff" onclick="addFrame('#fff', 5)">WHITE</div>
+        <div class="frame-btn" style="background:linear-gradient(to right, red, blue); border:none; color:white" onclick="addFrame('#6366f1', 15)">GRADIENT</div>
+    </div>
+    <button class="btn apply-btn" onclick="applyFilter()" style="margin-top:20px;">APPLY CHANGES</button>
+    <button class="btn apply-btn" onclick="removeFrame()" style="background:#dc2626; margin-top:10px;">Remove Frame</button>
+  </div>
+
+  <div id="speed-panel" class="control-panel">
+    <label>Playback Speed: <span id="sv" style="color:#38bdf8">1x</span></label>
+    <input type="range" id="speedRange" min="0.5" max="2" step="0.1" value="1" oninput="previewSpeed(this.value)" style="width:100%; accent-color:#38bdf8">
+    <button class="btn apply-btn" onclick="applySpeed()">Apply Speed</button>
+  </div>
+
+  <div class="preview-container">
+    <video id="videoPlayer" controls></video>
+    <div id="overlay-text"></div>
+  </div>
+
+  <div class="timeline">
+    <h3 style="font-size:0.8rem;color:#64748b;letter-spacing:1px">ACTIVE CLIP</h3>
+    <div class="timeline-track">
+      <div id="clipName" style="padding:8px 15px;background:#38bdf8;color:#000;border-radius:4px;font-weight:bold;display:none"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const player = document.getElementById('videoPlayer');
+const overlay = document.getElementById('overlay-text');
+const clipName = document.getElementById('clipName');
+let activeTrimStart = 0;
+let activeTrimEnd = 100000; 
+
+function showPanel(panelId, element){
+  const targetPanel = document.getElementById(panelId);
+  const isAlreadyOpen = targetPanel.style.display === 'block';
+  document.querySelectorAll('.control-panel').forEach(p=> p.style.display='none');
+  document.querySelectorAll('.tool').forEach(t=> t.classList.remove('active'));
+  if (!isAlreadyOpen) {
+    targetPanel.style.display = 'block';
+    element.classList.add('active');
+  }
+}
+
+document.getElementById('videoUpload').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(file){
+    const url = URL.createObjectURL(file);
+    player.src = url;
+    clipName.innerText = file.name;
+    clipName.style.display = 'block';
+    player.onloadedmetadata = function() {
+      activeTrimStart = 0; activeTrimEnd = player.duration;
+      const s = document.getElementById('trimStart');
+      const e = document.getElementById('trimEnd');
+      s.max = player.duration; e.max = player.duration;
+      s.value = 0; e.value = player.duration;
+      updateTrimUI();
+    };
+  }
+});
+
+function updateTrimUI() {
+  const startVal = parseFloat(document.getElementById('trimStart').value);
+  const endVal = parseFloat(document.getElementById('trimEnd').value);
+  const selection = document.getElementById('trimSelection');
+  if(startVal >= endVal) document.getElementById('trimStart').value = endVal - 0.1;
+  const duration = player.duration || 100;
+  selection.style.left = (startVal / duration) * 100 + "%";
+  selection.style.width = ((endVal - startVal) / duration) * 100 + "%";
+  document.getElementById('startTime').innerText = startVal.toFixed(1) + "s";
+  document.getElementById('endTime').innerText = endVal.toFixed(1) + "s";
+}
+
+function applyTrim() {
+  activeTrimStart = parseFloat(document.getElementById('trimStart').value);
+  activeTrimEnd = parseFloat(document.getElementById('trimEnd').value);
+  closePanels();
+  player.currentTime = activeTrimStart;
+  player.play();
+}
+
+player.ontimeupdate = function() {
+  if (player.currentTime >= activeTrimEnd) { player.pause(); player.currentTime = activeTrimStart; }
+  if (player.currentTime < activeTrimStart) player.currentTime = activeTrimStart;
+};
+
+function addText(){ overlay.style.display = "block"; overlay.innerText = "Edit Me"; }
+function updateText(val){ overlay.style.display = val ? "block" : "none"; overlay.innerText = val; }
+function updateTextStyle(){ overlay.style.fontFamily = document.getElementById("fontFamily").value; overlay.style.color = document.getElementById("textColor").value; }
+function addEmoji(emoji){ overlay.style.display = "block"; overlay.innerText += emoji; }
+function addShape(shape){ overlay.style.display = "block"; overlay.innerText += shape; }
+function addSticker(sticker){ overlay.style.display = "block"; overlay.innerText += sticker; }
+
+function applyText() { closePanels(); }
+function applyFilter() { closePanels(); }
+
+function addEff(type) { 
+    if(type === 'Grayscale') player.style.filter = 'grayscale(1)';
+    else if(type === 'Sepia') player.style.filter = 'sepia(1)';
+    else if(type === 'Invert') player.style.filter = 'invert(1)';
+    else if(type === 'Blur') player.style.filter = 'blur(3px)';
+    else if(type === 'HDR') player.style.filter = 'contrast(1.5) brightness(1.2) saturate(1.5)';
+}
+
+function resetEff() { player.style.filter = 'none'; player.style.border = 'none'; }
+function addFrame(color, size) { player.style.border = `${size}px solid ${color}`; }
+function removeEdit() { overlay.innerText = ""; overlay.style.display = "none"; }
+function removeFrame() { player.style.border = "none"; }
+function previewSpeed(val){ document.getElementById('sv').innerText = val + 'x'; }
+
+function applySpeed(){
+  player.playbackRate = document.getElementById('speedRange').value;
+  closePanels();
+  player.play();
+}
+
+function closePanels() {
+  document.querySelectorAll('.control-panel').forEach(p=> p.style.display='none');
+  document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
+}
+
+function exportVideo() {
+  if (!player.src) {
+    alert("Please import a video first");
+    return;
+  }
+
+  const start = activeTrimStart || 0;
+  const end = activeTrimEnd || player.duration;
+
+  const stream = player.captureStream();
+  const recorder = new MediaRecorder(stream);
+  let chunks = [];
+
+  recorder.ondataavailable = e => {
+    if (e.data.size > 0) chunks.push(e.data);
+  };
+
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/mp4" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "JV-Creations-Edited.mp4";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  player.currentTime = start;
+  player.play();
+
+  recorder.start();
+
+  function stopWhenReady() {
+    if (player.currentTime >= end) {
+      recorder.stop();
+      player.pause();
+      player.ontimeupdate = null;
+    }
+  }
+
+  player.ontimeupdate = stopWhenReady;
+}
+</script>
+</body>
+</html>
